@@ -8,7 +8,6 @@ from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 
-import cairosvg
 import numpy as np
 from PIL import Image, ImageColor
 from skimage.metrics import structural_similarity
@@ -16,7 +15,12 @@ from skimage.metrics import structural_similarity
 root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
 parser.add_argument("predictions", type=Path)
+parser.add_argument("--renderer", choices=["cairo", "resvg"], default="cairo")
 args = parser.parse_args()
+if args.renderer == "resvg":
+    import resvg_py
+else:
+    import cairosvg
 if not args.predictions.is_dir():
     parser.error("Prediction directory is missing")
 with (root / "benchmark/manifest.csv").open() as f:
@@ -94,7 +98,11 @@ for row in rows:
         if xml.tag.split("}")[-1] != "svg":
             raise ValueError("Root element must be SVG")
         tags = Counter(e.tag.split("}")[-1] for e in xml.iter())
-        raster = cairosvg.svg2png(bytestring=raw, output_width=224, output_height=224, background_color="white")
+        if args.renderer == "resvg":
+            raster = resvg_py.svg_to_bytes(svg_string=raw.decode("utf-8"), width=224,
+                                           height=224, background="white")
+        else:
+            raster = cairosvg.svg2png(bytestring=raw, output_width=224, output_height=224, background_color="white")
         pred = np.asarray(Image.open(io.BytesIO(raster)).convert("RGB"), dtype=float) / 255
         with Image.open(root / "benchmark/inputs" / row["reference"]) as ref_image:
             ref_image = ref_image.convert("RGB")

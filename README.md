@@ -4,7 +4,29 @@
 
 ## 当前进度
 
-已从StarVector的9张示例图生成243张输入，其中9张为干净图，234张为退化图。两种预处理各生成243张。仓库中的两个CSV记录了样本名、配对关系或处理方式及文件哈希。尚未完成模型推理和指标对比，当前数据仅用于小规模实验。
+已从StarVector的9张示例图生成243张输入，其中9张为干净图，234张为退化图。两种预处理各生成243张。已完成VTracer传统矢量化对照实验。StarVector和OmniSVG的神经模型推理仍待完成。
+
+## VTracer对照实验
+
+使用VTracer 1.1.0默认参数和resvg白底渲染，三组各243张均可渲染。以下只统计234张退化图，按输入等权平均，参考图均为对应干净原图。
+
+|预处理|平均SSIM|平均路径数|相对原始输入SSIM提高的张数|
+|---|---:|---:|---:|
+|无|0.90977|43.4|—|
+|3×3中值滤波|0.90734|41.3|96|
+|16色量化|0.91075|31.1|136|
+
+量化后平均路径数减少约28%，平均SSIM变化较小。JPEG组的平均路径数从89.3降至51.7，而局部颜色扰动组的SSIM从0.93896降至0.92807。9张原图的多种退化版本存在相关性，结果仅描述这批样本。详见[配对比较](results/vtracer/comparison.csv)及[各强度统计](results/vtracer/)。
+
+CPU复现只需下文的StarVector源码示例图和以下命令。使用同一渲染器比较时，给evaluate.py传入 `--renderer resvg`。
+
+```bash
+python -m pip install numpy pillow scikit-image vtracer==1.1.0 resvg-py==0.6.0
+python build_dataset.py
+python build_preprocessing.py
+python run_vtracer.py
+python summarize_vtracer.py
+```
 
 ## 复现实验
 

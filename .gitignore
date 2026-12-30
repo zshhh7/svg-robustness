@@ -8,3 +8,6 @@
 !/benchmark/
 !/benchmark/manifest.csv
 !/benchmark/methods_manifest.csv
+!/results/
+!/results/vtracer/
+!/results/vtracer/*.csv
