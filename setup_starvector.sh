@@ -20,10 +20,6 @@ if ! conda run -n starvector python -c 'import sys' >/dev/null 2>&1; then
 fi
 conda activate starvector
 set -u
-if ! command -v nvcc >/dev/null 2>&1; then
-  echo "nvcc is missing from the starvector environment; cuda-nvcc should be installed from environment-starvector.yml." >&2
-  exit 1
-fi
 export MAX_JOBS="${MAX_JOBS:-2}"
 python -m pip install psutil packaging ninja wheel setuptools
 # Keep wheel build and cache on the same filesystem under WSL.
@@ -33,13 +29,18 @@ mkdir -p "$TMPDIR"
 if ! python -c 'import flash_attn; assert flash_attn.__version__ == "2.7.3"' 2>/dev/null; then
   if python -c 'import torch,sys,platform; sys.exit(not (sys.version_info[:2] == (3,11) and platform.machine() == "x86_64" and torch.__version__.startswith("2.5.") and (torch.version.cuda or "").startswith("12.") and not torch._C._GLIBCXX_USE_CXX11_ABI))'; then
     wheel="flash_attn-2.7.3+cu12torch2.5cxx11abiFALSE-cp311-cp311-linux_x86_64.whl"
-    python -m pip install --no-deps "https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.3/$wheel" ||
-      python -m pip install --no-build-isolation flash_attn==2.7.3
+    if [[ -f "$ROOT/$wheel" ]]; then
+      echo "Installing local FlashAttention wheel"
+      printf '%s  %s\n' 'b1243e9b86687348a5ab03a073abacdf8e3d5e9e4b7e5326a183f47348c5dfba' "$wheel" | sha256sum -c -
+      python -m pip install --no-deps "$ROOT/$wheel"
+    else
+      python -m pip install --no-deps "https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.3/${wheel/+/%2B}"
+    fi
   else
     python -m pip install --no-build-isolation flash_attn==2.7.3
   fi
 fi
-python -m pip install --no-build-isolation -e ./upstream/star-vector
+python -m pip install --only-binary=flash-attn --no-build-isolation -e ./upstream/star-vector
 python -m pip install cairosvg scikit-image resvg-py==0.6.0
 
 export HF_HOME="${HF_HOME:-$ROOT/models/huggingface}"
