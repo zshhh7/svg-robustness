@@ -55,6 +55,14 @@ done
 
 OmniSVG使用独立环境。将[OmniSVG](https://github.com/OmniSVG/OmniSVG)克隆到`upstream/OmniSVG`，切换到`308b49b3e3df29c8b5424bbaa7f1f7c6ff218e8d`，按上游说明安装依赖及权重。将推理命令和评估路径中的`starvector`换成`omnisvg`。两个模型的运行结果均待验证。
 
+## StarVector 1B离线运行
+
+将[完整权重和分词器](https://huggingface.co/starvector/starvector-1b-im2svg/tree/380ab95d25a8e9ab1dc825debe238b4953ae13b9)下载到项目根目录的 `models/starvector-1b-im2svg/`，确保两个safetensors分片、权重索引、配置、词表和合并规则都在该目录。模型文件不随仓库分发。
+
+可在项目根目录运行 `(cd models/starvector-1b-im2svg && sha256sum -c ../../starvector.sha256)` 校验14个文件。安装依赖并生成输入后，运行 `bash run_starvector.sh`。脚本激活starvector环境，逐组跳过已有的非空预测文件，使用resvg评估。更换权重或生成参数后应使用新的输出目录，避免混用已有结果。
+
+离线入口使用上游CLIP视觉编码器、适配器和Transformers的GPTBigCode，依据1B配置创建网络，严格匹配完整权重，输入嵌入和输出层共享参数。使用FP16进行CUDA推理，CPU使用FP32。该加载方式与在线入口的逐项数值一致性尚未验证。
+
 ## 结果解读
 
 每组输出位于`predictions/<模型>/<方法>/`。逐图查看`scores.csv`中的状态，再用`summary.csv`按退化类型和强度比较可渲染率及各项均值。可渲染率以该组全部输入为分母，其余均值仅使用有效输出。

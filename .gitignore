@@ -4,6 +4,8 @@
 !/README.md
 !/*.py
 !/setup_starvector.sh
+!/run_starvector.sh
+!/starvector.sha256
 !/environment-starvector.yml
 !/benchmark/
 !/benchmark/manifest.csv
