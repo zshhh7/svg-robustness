@@ -16,7 +16,10 @@ root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
 parser.add_argument("predictions", type=Path)
 parser.add_argument("--renderer", choices=["cairo", "resvg"], default="cairo")
+parser.add_argument("--limit", type=int, help="Evaluate only the first N manifest entries")
 args = parser.parse_args()
+if args.limit is not None and args.limit < 1:
+    parser.error("--limit must be positive")
 if args.renderer == "resvg":
     import resvg_py
 else:
@@ -24,7 +27,7 @@ else:
 if not args.predictions.is_dir():
     parser.error("Prediction directory is missing")
 with (root / "benchmark/manifest.csv").open() as f:
-    rows = list(csv.DictReader(f))
+    rows = list(csv.DictReader(f))[:args.limit]
 
 
 def path_point_count(data):
