@@ -1,0 +1,10 @@
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/*.py
+!/setup_starvector.sh
+!/environment-starvector.yml
+!/benchmark/
+!/benchmark/manifest.csv
+!/benchmark/methods_manifest.csv
